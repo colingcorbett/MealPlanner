@@ -170,6 +170,15 @@
     border:1.5px dashed var(--line);border-radius:10px;
   }
 
+  .include-toggle{
+    display:flex;align-items:center;gap:7px;
+    font-size:0.82rem;font-weight:600;color:var(--green-700);
+    cursor:pointer;user-select:none;
+  }
+  .include-toggle input[type=checkbox]{width:16px;height:16px;accent-color:var(--green-700);flex:none;}
+  .include-toggle.disabled{color:var(--muted);cursor:default;}
+  .day-card.excluded .recipe-card{opacity:0.5;}
+
   .library-grid{
     display:grid;
     grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
@@ -255,12 +264,14 @@
 
   <section class="plan-section">
     <h2>This week's dinners</h2>
-    <p class="section-sub">A plan is pre-filled below so you never start from a blank page — swap any day using the dropdown, or shuffle the whole week. Your picks are saved automatically on this device.</p>
+    <p class="section-sub">A plan is pre-filled below so you never start from a blank page — swap any day using the dropdown, or shuffle the whole week. Tick "Add to grocery list" on the meals you actually want to shop for this trip. Your picks are saved automatically on this device.</p>
 
     <div class="controls-row">
       <button class="primary" onclick="shuffleWeek()">🔀 Shuffle whole week</button>
       <button onclick="resetWeek()">↺ Reset to suggested plan</button>
       <button onclick="clearWeek()">✕ Clear all</button>
+      <button onclick="setAllIncluded(true)">☑ Select all for list</button>
+      <button onclick="setAllIncluded(false)">☐ Clear list selection</button>
       <div class="week-nav">
         <button class="icon-btn" onclick="shiftWeek(-1)" title="Previous week">◀</button>
         <span class="week-label" id="weekLabel"></span>
@@ -273,7 +284,7 @@
 
   <section class="grocery-section">
     <h2>🛒 Grocery list</h2>
-    <p class="section-sub">Built automatically from the meals you've picked above — organised by supermarket section so you're not doubling back on yourself.</p>
+    <p class="section-sub">Built automatically from the meals you've ticked above — duplicate ingredients across meals are combined into one line (so "1kg chicken" + "0.5kg chicken" becomes "1.5kg chicken"), and everything is organised by supermarket section so you're not doubling back on yourself.</p>
 
     <div class="grocery-panel">
       <div class="grocery-actions">
@@ -615,12 +626,15 @@ const STORAGE_KEY = 'mealPlannerState_v1';
 let weekPlan = DEFAULT_WEEK.slice();
 let weekOffset = 0;
 let checkedItems = new Set();
+// Whether each day's meal (if any) should contribute to the grocery list below.
+// Defaults to true for every day — untick a day to leave it out of this week's shop.
+let includedDays = Array(7).fill(true);
 
 /* ---------------- Persistence ---------------- */
 function saveState(){
   try{
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      weekPlan, weekOffset, checked: Array.from(checkedItems)
+      weekPlan, weekOffset, checked: Array.from(checkedItems), includedDays
     }));
   }catch(e){ /* storage unavailable — app still works, just won't remember between visits */ }
 }
@@ -633,6 +647,7 @@ function loadState(){
     if(Array.isArray(data.weekPlan) && data.weekPlan.length === 7) weekPlan = data.weekPlan;
     if(typeof data.weekOffset === 'number') weekOffset = data.weekOffset;
     if(Array.isArray(data.checked)) checkedItems = new Set(data.checked);
+    if(Array.isArray(data.includedDays) && data.includedDays.length === 7) includedDays = data.includedDays;
   }catch(e){ /* ignore corrupt/missing state */ }
 }
 
@@ -699,8 +714,9 @@ function renderWeek(){
   grid.innerHTML = DAYS.map((day, i) => {
     const selectedId = weekPlan[i] || '';
     const recipe = selectedId ? recipeById(selectedId) : null;
+    const included = !!includedDays[i];
     return `
-      <div class="day-card">
+      <div class="day-card ${recipe && !included ? 'excluded' : ''}">
         <div class="day-head">
           <span class="day-name">${day}</span>
           <span class="day-date">${formatDayDate(monday, i)}</span>
@@ -708,6 +724,10 @@ function renderWeek(){
         <select class="meal-select" onchange="updateDay(${i}, this.value)">
           ${buildRecipeOptions(selectedId)}
         </select>
+        <label class="include-toggle ${recipe ? '' : 'disabled'}">
+          <input type="checkbox" ${included ? 'checked' : ''} ${recipe ? '' : 'disabled'} onchange="toggleInclude(${i}, this.checked)">
+          🛒 Add to grocery list
+        </label>
         ${recipe ? recipeDetailHTML(recipe) : '<div class="empty-slot">No meal picked for this day yet</div>'}
       </div>
     `;
@@ -726,7 +746,8 @@ function fmtQty(n){
 
 function getAggregatedIngredients(){
   const map = {};
-  weekPlan.filter(Boolean).forEach(id => {
+  weekPlan.forEach((id, i) => {
+    if(!id || !includedDays[i]) return;
     const r = recipeById(id);
     r.ingredients.forEach(ing => {
       const key = ing.name.toLowerCase() + '|' + ing.unit;
@@ -808,9 +829,25 @@ function toggleItem(key){
 /* ---------------- Actions ---------------- */
 function updateDay(index, value){
   weekPlan[index] = value || null;
+  includedDays[index] = true; // newly picked (or changed) meals default to being shopped for
   renderWeek();
   renderGroceryList();
   saveState();
+}
+
+function toggleInclude(index, value){
+  includedDays[index] = value;
+  renderWeek();
+  renderGroceryList();
+  saveState();
+}
+
+function setAllIncluded(value){
+  includedDays = includedDays.map((v, i) => weekPlan[i] ? value : v);
+  renderWeek();
+  renderGroceryList();
+  saveState();
+  showToast(value ? 'All meals added to the list' : 'All meals cleared from the list');
 }
 
 function shuffleWeek(){
@@ -821,6 +858,7 @@ function shuffleWeek(){
   }
   weekPlan = pool.slice(0, 7);
   checkedItems = new Set();
+  includedDays = Array(7).fill(true);
   renderWeek();
   renderGroceryList();
   saveState();
@@ -830,6 +868,7 @@ function shuffleWeek(){
 function resetWeek(){
   weekPlan = DEFAULT_WEEK.slice();
   checkedItems = new Set();
+  includedDays = Array(7).fill(true);
   renderWeek();
   renderGroceryList();
   saveState();
@@ -839,6 +878,7 @@ function resetWeek(){
 function clearWeek(){
   weekPlan = Array(7).fill(null);
   checkedItems = new Set();
+  includedDays = Array(7).fill(true);
   renderWeek();
   renderGroceryList();
   saveState();
