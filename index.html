@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Family Meal Planner</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2f6f4f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Meal Planner">
+
+<style>
+  :root{
+    --green-900:#1f3d2b;
+    --green-700:#2f6f4f;
+    --green-600:#3c8a63;
+    --green-100:#e6f3ea;
+    --green-50:#f4faf6;
+    --amber:#c8792a;
+    --ink:#1f2a24;
+    --muted:#5f6f66;
+    --line:#dbe8e0;
+    --white:#ffffff;
+    --shadow: 0 2px 8px rgba(31,61,43,0.08), 0 1px 2px rgba(31,61,43,0.06);
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--green-50);
+    color: var(--ink);
+    line-height:1.45;
+    padding-bottom:60px;
+  }
+  a{color:var(--green-700);}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px;}
+
+  header.top{
+    background: linear-gradient(135deg, var(--green-900), var(--green-700));
+    color:#fff;
+    padding: calc(28px + env(safe-area-inset-top)) 0 34px;
+  }
+  header.top h1{margin:0 0 6px;font-size:1.7rem;letter-spacing:-0.02em;}
+  header.top p{margin:0;color:#d9ece1;font-size:0.98rem;max-width:640px;}
+  .tip-bar{
+    margin-top:16px;
+    background: rgba(255,255,255,0.12);
+    border:1px solid rgba(255,255,255,0.22);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:0.88rem;
+    color:#eef7f1;
+    display:flex;
+    gap:8px;
+    align-items:flex-start;
+  }
+
+  #installBar{
+    display:none;
+    margin-top:14px;
+    background:#fff;
+    color:var(--green-900);
+    border-radius:10px;
+    padding:10px 14px;
+    font-size:0.88rem;
+    align-items:center;
+    gap:10px;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+  #installBar button{margin:0;}
+
+  section{margin-top:28px;}
+  h2{font-size:1.25rem;margin:0 0 4px;color:var(--green-900);}
+  .section-sub{color:var(--muted);font-size:0.92rem;margin:0 0 16px;}
+
+  .controls-row{
+    display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px;
+  }
+  .week-nav{display:flex;align-items:center;gap:10px;margin-left:auto;}
+  .week-label{font-weight:600;color:var(--green-900);font-size:0.95rem;min-width:150px;text-align:center;}
+
+  button{
+    font-family:inherit;
+    cursor:pointer;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--green-900);
+    padding:9px 15px;
+    font-size:0.88rem;
+    font-weight:600;
+    transition: background .15s, transform .05s;
+  }
+  button:hover{background:var(--green-100);}
+  button:active{transform:scale(0.98);}
+  button.primary{
+    background: var(--green-700);
+    border-color: var(--green-700);
+    color:#fff;
+  }
+  button.primary:hover{background: var(--green-600);}
+  button.ghost{background:transparent;border-color:transparent;color:var(--green-700);padding:9px 10px;}
+  button.icon-btn{padding:7px 11px;}
+
+  .week-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap:14px;
+  }
+  .day-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding:14px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .day-card .day-head{display:flex;justify-content:space-between;align-items:baseline;}
+  .day-card .day-name{font-weight:700;color:var(--green-900);font-size:1rem;}
+  .day-card .day-date{color:var(--muted);font-size:0.78rem;}
+
+  select.meal-select{
+    width:100%;
+    padding:9px 10px;
+    border-radius:9px;
+    border:1px solid var(--line);
+    background:var(--green-50);
+    font-size:0.88rem;
+    color:var(--ink);
+  }
+
+  .recipe-card{
+    background: var(--green-50);
+    border:1px solid var(--green-100);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .recipe-card .rname{font-weight:700;font-size:0.98rem;display:flex;gap:6px;align-items:center;margin-bottom:4px;}
+  .badges{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0;}
+  .badge{
+    display:inline-flex;align-items:center;gap:4px;
+    background:#fff;border:1px solid var(--line);
+    border-radius:20px;padding:2px 9px;font-size:0.72rem;color:var(--green-700);font-weight:600;
+  }
+  .recipe-card .desc{font-size:0.85rem;color:var(--muted);margin:4px 0;}
+  .kid-tip{
+    font-size:0.8rem;
+    background:#fff7ea;
+    border:1px solid #f0dfb8;
+    color:#7a5a17;
+    border-radius:8px;
+    padding:6px 9px;
+    margin-top:6px;
+  }
+  details.method{margin-top:8px;font-size:0.85rem;}
+  details.method summary{cursor:pointer;color:var(--green-700);font-weight:600;}
+  details.method ul, details.method ol{padding-left:18px;margin:8px 0;}
+  details.method li{margin-bottom:3px;}
+  .empty-slot{
+    text-align:center;color:var(--muted);font-size:0.85rem;padding:14px 4px;
+    border:1.5px dashed var(--line);border-radius:10px;
+  }
+
+  .library-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
+    gap:12px;
+  }
+  .lib-card{
+    background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);
+  }
+  .lib-card .rname{font-weight:700;margin-bottom:2px;}
+
+  .grocery-panel{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px 20px;
+  }
+  .grocery-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;}
+  .grocery-columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:22px;}
+  .gcat{margin-bottom:16px;}
+  .gcat h3{
+    font-size:0.82rem;text-transform:uppercase;letter-spacing:0.05em;
+    color:var(--green-700);margin:0 0 8px;border-bottom:1px solid var(--green-100);padding-bottom:4px;
+  }
+  ul.glist{list-style:none;margin:0;padding:0;}
+  ul.glist li{
+    display:flex;align-items:center;gap:9px;padding:6px 2px;border-bottom:1px dashed #eef1ee;font-size:0.9rem;
+  }
+  ul.glist li:last-child{border-bottom:none;}
+  ul.glist input[type=checkbox]{width:17px;height:17px;flex:none;accent-color:var(--green-700);}
+  ul.glist li.checked span.iname{text-decoration:line-through;color:#9aa79f;}
+  span.qty{color:var(--green-700);font-weight:700;min-width:70px;display:inline-block;}
+  .staples-note{font-size:0.82rem;color:var(--muted);margin:0 0 10px;}
+  .empty-cart{color:var(--muted);font-size:0.9rem;padding:10px 0;}
+
+  footer.note{
+    max-width:1100px;margin:34px auto 0;padding:0 18px;color:var(--muted);font-size:0.8rem;
+  }
+
+  .toast{
+    position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+    background:var(--green-900);color:#fff;padding:10px 18px;border-radius:30px;
+    font-size:0.85rem;box-shadow:var(--shadow);opacity:0;pointer-events:none;transition:opacity .25s, bottom .25s;
+    z-index:50;
+  }
+  .toast.show{opacity:1;bottom:32px;}
+
+  @media (max-width: 560px){
+    header.top h1{font-size:1.4rem;}
+    .week-nav{margin-left:0;width:100%;justify-content:space-between;}
+    .controls-row{flex-direction:column;align-items:stretch;}
+  }
+
+  @media (display-mode: standalone){
+    body{padding-bottom: calc(60px + env(safe-area-inset-bottom));}
+  }
+
+  @media print{
+    header.top, .controls-row, section.plan-section, section.library-section, .grocery-actions, footer.note, .toast{display:none !important;}
+    body{background:#fff;padding:0;}
+    section.grocery-section{margin-top:0;}
+    .grocery-panel{box-shadow:none;border:none;padding:0;}
+    .gcat h3{color:#000;border-bottom:1px solid #000;}
+    span.qty{color:#000;}
+  }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>🥦 Family Meal Planner</h1>
+    <p>Quick, fresh, whole-food dinners for busy training weeks — pick your meals for the week, then let the list build itself.</p>
+    <div class="tip-bar">
+      <span>💡</span>
+      <span><strong>Training tip:</strong> on the days you train, add an extra side of rice, potatoes or bread to any meal below to top up carbs for recovery.</span>
+    </div>
+    <div id="installBar">
+      <span>📲 Install this as an app on your phone for quick access and offline use.</span>
+      <button class="primary" onclick="installApp()">Install app</button>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="plan-section">
+    <h2>This week's dinners</h2>
+    <p class="section-sub">A plan is pre-filled below so you never start from a blank page — swap any day using the dropdown, or shuffle the whole week. Your picks are saved automatically on this device.</p>
+
+    <div class="controls-row">
+      <button class="primary" onclick="shuffleWeek()">🔀 Shuffle whole week</button>
+      <button onclick="resetWeek()">↺ Reset to suggested plan</button>
+      <button onclick="clearWeek()">✕ Clear all</button>
+      <div class="week-nav">
+        <button class="icon-btn" onclick="shiftWeek(-1)" title="Previous week">◀</button>
+        <span class="week-label" id="weekLabel"></span>
+        <button class="icon-btn" onclick="shiftWeek(1)" title="Next week">▶</button>
+      </div>
+    </div>
+
+    <div class="week-grid" id="weekGrid"></div>
+  </section>
+
+  <section class="grocery-section">
+    <h2>🛒 Grocery list</h2>
+    <p class="section-sub">Built automatically from the meals you've picked above — organised by supermarket section so you're not doubling back on yourself.</p>
+
+    <div class="grocery-panel">
+      <div class="grocery-actions">
+        <button class="primary" onclick="renderGroceryList()">↻ Refresh list</button>
+        <button onclick="printList()">🖨️ Print</button>
+        <button onclick="downloadList()">⬇️ Download .txt</button>
+        <button onclick="copyList()">📋 Copy to clipboard</button>
+      </div>
+      <div id="groceryContent"></div>
+    </div>
+  </section>
+
+  <section class="library-section">
+    <h2>📖 Recipe library</h2>
+    <p class="section-sub">All 14 meals in the rotation, in case you want to browse ingredients or method before picking a day.</p>
+    <div class="library-grid" id="libraryGrid"></div>
+  </section>
+
+</div>
+
+<footer class="note">
+  <p>Your weekly plan and checked-off grocery items are saved automatically on this device (they live in this browser/app only, not in the cloud). Install this page as an app from the banner above for one-tap access and offline use even without signal.</p>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Recipe data ---------------- */
+// Quantities are scaled for a family of 5 (2 adults + 3 young children) for one dinner.
+const RECIPES = [
+  {
+    id:'r1', name:'Lemon Garlic Chicken Traybake', emoji:'🍗', time:25, protein:35,
+    desc:'Chicken thighs roasted with potatoes and peppers in lemon and garlic — one tray, minimal washing up.',
+    kidTip:'Set aside a few plain chicken pieces and potato before adding lemon juice for little ones.',
+    ingredients:[
+      {name:'Chicken thighs (boneless)', qty:800, unit:'g', cat:'Meat & Fish'},
+      {name:'Baby potatoes', qty:700, unit:'g', cat:'Produce'},
+      {name:'Red pepper', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Courgette', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Lemon', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Garlic', qty:4, unit:'cloves', cat:'Produce'},
+      {name:'Olive oil', qty:3, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Dried oregano', qty:1, unit:'tsp', cat:'Herbs & Spices', staple:true},
+      {name:'Salt & pepper', qty:1, unit:'to taste', cat:'Herbs & Spices', staple:true},
+    ],
+    steps:[
+      'Heat oven to 200°C (fan 180°C).',
+      'Chop potatoes, peppers and courgette; toss on a tray with chicken, oil, crushed garlic, oregano and lemon juice.',
+      'Roast 20-25 minutes, turning once, until chicken is cooked through and veg is tender.',
+      'Serve straight from the tray.'
+    ]
+  },
+  {
+    id:'r2', name:'One-Pan Salmon & Veg', emoji:'🐟', time:25, protein:30,
+    desc:'Salmon roasted with new potatoes, broccoli and cherry tomatoes — light, fresh, and great after a hard session.',
+    kidTip:'Flake the salmon and double-check carefully for any small bones before serving to young children.',
+    ingredients:[
+      {name:'Salmon fillets', qty:5, unit:'whole', cat:'Meat & Fish'},
+      {name:'New potatoes', qty:600, unit:'g', cat:'Produce'},
+      {name:'Broccoli', qty:400, unit:'g', cat:'Produce'},
+      {name:'Cherry tomatoes', qty:300, unit:'g', cat:'Produce'},
+      {name:'Lemon', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Garlic', qty:2, unit:'cloves', cat:'Produce'},
+      {name:'Olive oil', qty:2, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+    ],
+    steps:[
+      'Heat oven to 200°C. Halve potatoes, toss in oil, roast 10 minutes.',
+      'Add broccoli, tomatoes and crushed garlic to the tray, roast 5 more minutes.',
+      'Nestle salmon fillets among the veg, top with lemon slices, roast 12-15 minutes until salmon flakes easily.',
+    ]
+  },
+  {
+    id:'r3', name:'Turkey & Veggie Bolognese', emoji:'🍝', time:25, protein:30,
+    desc:'A lighter, veg-packed bolognese with lean turkey mince over wholewheat spaghetti.',
+    kidTip:'Blitz the sauce with a stick blender for a smoother finish if your kids are picky about visible vegetables.',
+    ingredients:[
+      {name:'Turkey mince', qty:600, unit:'g', cat:'Meat & Fish'},
+      {name:'Onion', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Carrot', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Celery', qty:2, unit:'stick', cat:'Produce'},
+      {name:'Garlic', qty:2, unit:'cloves', cat:'Produce'},
+      {name:'Tinned chopped tomatoes', qty:2, unit:'tin (400g)', cat:'Pantry & Dry Goods'},
+      {name:'Tomato puree', qty:2, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Wholewheat spaghetti', qty:500, unit:'g', cat:'Pantry & Dry Goods'},
+      {name:'Olive oil', qty:1, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Dried mixed herbs', qty:1, unit:'tsp', cat:'Herbs & Spices', staple:true},
+      {name:'Parmesan', qty:50, unit:'g', cat:'Dairy & Eggs'},
+    ],
+    steps:[
+      'Finely dice onion, carrot and celery; soften in oil for 5 minutes with garlic.',
+      'Add turkey mince, break up and brown for 4-5 minutes.',
+      'Stir in tomatoes, puree and herbs; simmer 12-15 minutes.',
+      'Cook spaghetti to packet instructions, serve with sauce and grated parmesan.'
+    ]
+  },
+  {
+    id:'r4', name:'Speedy Beef Stir-Fry', emoji:'🥢', time:20, protein:34,
+    desc:'Lean beef strips with crunchy veg in a light soy-honey sauce over rice.',
+    kidTip:'Set aside plain beef, veg and rice for young kids before adding the soy sauce, which can be quite salty.',
+    ingredients:[
+      {name:'Beef strips (sirloin or rump)', qty:600, unit:'g', cat:'Meat & Fish'},
+      {name:'Broccoli', qty:300, unit:'g', cat:'Produce'},
+      {name:'Carrot', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Red pepper', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Spring onion', qty:4, unit:'whole', cat:'Produce'},
+      {name:'Garlic', qty:2, unit:'cloves', cat:'Produce'},
+      {name:'Ginger', qty:1, unit:'piece', cat:'Produce'},
+      {name:'Soy sauce', qty:4, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Honey', qty:1, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Sesame oil', qty:1, unit:'tsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Rice', qty:400, unit:'g', cat:'Pantry & Dry Goods'},
+    ],
+    steps:[
+      'Cook rice according to packet instructions.',
+      'Stir-fry beef in batches over high heat, 2-3 minutes each, set aside.',
+      'Stir-fry vegetables, garlic and ginger 3-4 minutes, return beef to the pan.',
+      'Add soy sauce and honey, toss to coat, serve over rice.'
+    ]
+  },
+  {
+    id:'r5', name:'Sheet-Pan Sausage & Root Veg', emoji:'🌭', time:35, protein:24,
+    desc:'Good-quality sausages roasted with sweet potato, parsnip and red onion.',
+    kidTip:'Keep the mustard on the side for the adults only — kids get plain sausage and roast veg.',
+    ingredients:[
+      {name:'Pork sausages', qty:10, unit:'whole', cat:'Meat & Fish'},
+      {name:'Sweet potato', qty:3, unit:'whole', cat:'Produce'},
+      {name:'Parsnip', qty:3, unit:'whole', cat:'Produce'},
+      {name:'Red onion', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Olive oil', qty:2, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Fresh rosemary', qty:1, unit:'few sprigs', cat:'Herbs & Spices'},
+      {name:'Wholegrain mustard', qty:1, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+    ],
+    steps:[
+      'Heat oven to 200°C. Chop veg into chunks, toss with oil and rosemary on a tray, roast 15 minutes.',
+      'Add sausages, roast a further 20 minutes, turning once, until cooked through and veg is caramelised.',
+      'Serve with mustard on the side for the adults.'
+    ]
+  },
+  {
+    id:'r6', name:'Chicken Fajita Bowls', emoji:'🌶️', time:20, protein:33,
+    desc:'Sizzled chicken and peppers with rice, lime and a mild spice mix — build-your-own bowls.',
+    kidTip:'Keep chilli out of the kids\' portion and serve theirs mild, in a wrap or over plain rice.',
+    ingredients:[
+      {name:'Chicken breast', qty:600, unit:'g', cat:'Meat & Fish'},
+      {name:'Red pepper', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Yellow pepper', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Red onion', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Lime', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Rice', qty:400, unit:'g', cat:'Pantry & Dry Goods'},
+      {name:'Soured cream', qty:150, unit:'g', cat:'Dairy & Eggs'},
+      {name:'Tortilla wraps', qty:8, unit:'whole', cat:'Bakery'},
+      {name:'Fajita spice mix (cumin, paprika, mild chilli)', qty:2, unit:'tsp', cat:'Herbs & Spices', staple:true},
+      {name:'Olive oil', qty:1, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+    ],
+    steps:[
+      'Cook rice according to packet instructions.',
+      'Slice chicken and peppers; fry in oil with spice mix for 8-10 minutes until cooked through.',
+      'Squeeze over lime juice, serve with rice, wraps and soured cream to build bowls.'
+    ]
+  },
+  {
+    id:'r7', name:'Creamy Tomato & White Bean Pasta', emoji:'🍅', time:20, protein:18,
+    desc:'A meat-free, veg-forward pasta with white beans, spinach and a light tomato-cream sauce.',
+    kidTip:'Blend a portion of the sauce smooth for younger kids who prefer not to see beans or spinach.',
+    ingredients:[
+      {name:'Wholewheat pasta', qty:500, unit:'g', cat:'Pantry & Dry Goods'},
+      {name:'White beans, tinned', qty:2, unit:'tin (400g)', cat:'Pantry & Dry Goods'},
+      {name:'Tinned chopped tomatoes', qty:2, unit:'tin (400g)', cat:'Pantry & Dry Goods'},
+      {name:'Baby spinach', qty:200, unit:'g', cat:'Produce'},
+      {name:'Garlic', qty:3, unit:'cloves', cat:'Produce'},
+      {name:'Onion', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Double cream or crème fraîche', qty:150, unit:'ml', cat:'Dairy & Eggs'},
+      {name:'Parmesan', qty:50, unit:'g', cat:'Dairy & Eggs'},
+      {name:'Olive oil', qty:1, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+    ],
+    steps:[
+      'Soften diced onion and garlic in oil for 4-5 minutes.',
+      'Add tomatoes and beans, simmer 8-10 minutes.',
+      'Stir through spinach and cream until wilted, toss with cooked pasta and parmesan.'
+    ]
+  },
+  {
+    id:'r8', name:'Chicken & Veg Noodle Stir-Fry', emoji:'🍜', time:15, protein:28,
+    desc:'A fast midweek noodle stir-fry with chicken, mangetout and peppers.',
+    kidTip:'Cut noodles shorter with scissors and keep extra sauce on the side for little ones.',
+    ingredients:[
+      {name:'Chicken breast', qty:500, unit:'g', cat:'Meat & Fish'},
+      {name:'Straight-to-wok noodles', qty:500, unit:'g', cat:'Pantry & Dry Goods'},
+      {name:'Mangetout', qty:200, unit:'g', cat:'Produce'},
+      {name:'Carrot', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Red pepper', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Spring onion', qty:3, unit:'whole', cat:'Produce'},
+      {name:'Garlic', qty:2, unit:'cloves', cat:'Produce'},
+      {name:'Ginger', qty:1, unit:'piece', cat:'Produce'},
+      {name:'Soy sauce', qty:3, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Sesame oil', qty:1, unit:'tsp', cat:'Pantry & Dry Goods', staple:true},
+    ],
+    steps:[
+      'Slice chicken and stir-fry in a hot pan/wok for 5-6 minutes until cooked through.',
+      'Add vegetables, garlic and ginger, stir-fry 3-4 minutes.',
+      'Add noodles and soy sauce, toss everything together for 2-3 minutes until hot.'
+    ]
+  },
+  {
+    id:'r9', name:'Baked Cod with Crushed New Potatoes', emoji:'🐠', time:25, protein:28,
+    desc:'Simple baked cod with buttery crushed potatoes and peas — light and fresh.',
+    kidTip:'Check cod thoroughly for bones and flake into small, soft pieces for young children.',
+    ingredients:[
+      {name:'Cod fillets', qty:5, unit:'whole', cat:'Meat & Fish'},
+      {name:'New potatoes', qty:700, unit:'g', cat:'Produce'},
+      {name:'Peas (frozen)', qty:300, unit:'g', cat:'Frozen'},
+      {name:'Butter', qty:30, unit:'g', cat:'Dairy & Eggs'},
+      {name:'Lemon', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Olive oil', qty:1, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Fresh parsley', qty:1, unit:'small bunch', cat:'Herbs & Spices'},
+    ],
+    steps:[
+      'Boil potatoes 15-18 minutes until tender.',
+      'Meanwhile bake cod at 200°C with oil and lemon slices, 12-15 minutes until it flakes easily.',
+      'Boil peas for the last 3 minutes.',
+      'Crush potatoes roughly with butter and parsley, serve with cod and peas.'
+    ]
+  },
+  {
+    id:'r10', name:'Veggie & Halloumi Traybake', emoji:'🧀', time:30, protein:22,
+    desc:'A colourful roasted veg traybake finished with golden halloumi, served with crusty bread.',
+    kidTip:'Cut halloumi into small, cool-enough cubes — naturally mild and easy for kids to eat.',
+    ingredients:[
+      {name:'Halloumi', qty:500, unit:'g', cat:'Dairy & Eggs'},
+      {name:'Courgette', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Red onion', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Cherry tomatoes', qty:300, unit:'g', cat:'Produce'},
+      {name:'Red pepper', qty:2, unit:'whole', cat:'Produce'},
+      {name:'New potatoes', qty:500, unit:'g', cat:'Produce'},
+      {name:'Olive oil', qty:2, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Dried oregano', qty:1, unit:'tsp', cat:'Herbs & Spices', staple:true},
+      {name:'Crusty bread', qty:1, unit:'loaf', cat:'Bakery'},
+    ],
+    steps:[
+      'Heat oven to 200°C. Chop veg and potatoes, toss with oil and oregano, roast 20 minutes.',
+      'Slice halloumi and nestle among the veg, roast a further 8-10 minutes until golden.',
+      'Serve with warm crusty bread.'
+    ]
+  },
+  {
+    id:'r11', name:'Homemade Turkey Burgers & Sweet Potato Wedges', emoji:'🍔', time:30, protein:29,
+    desc:'Lean homemade turkey burgers with oven-baked sweet potato wedges — a fun, hands-on family dinner.',
+    kidTip:'Serve deconstructed (patty, bun and toppings separate) for children who prefer to build their own.',
+    ingredients:[
+      {name:'Turkey mince', qty:600, unit:'g', cat:'Meat & Fish'},
+      {name:'Burger buns (wholemeal)', qty:5, unit:'whole', cat:'Bakery'},
+      {name:'Sweet potato', qty:4, unit:'whole', cat:'Produce'},
+      {name:'Egg', qty:1, unit:'whole', cat:'Dairy & Eggs'},
+      {name:'Breadcrumbs', qty:40, unit:'g', cat:'Pantry & Dry Goods'},
+      {name:'Onion', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Lettuce', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Tomato', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Olive oil', qty:2, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+      {name:'Paprika', qty:1, unit:'tsp', cat:'Herbs & Spices', staple:true},
+    ],
+    steps:[
+      'Heat oven to 200°C. Cut sweet potatoes into wedges, toss in oil, roast 20-25 minutes.',
+      'Mix turkey mince, egg, breadcrumbs, finely diced onion and paprika; shape into 5 patties.',
+      'Fry or grill patties 6-8 minutes each side until cooked through.',
+      'Assemble burgers with lettuce and tomato, serve with wedges.'
+    ]
+  },
+  {
+    id:'r12', name:'Chicken & Veg Quesadillas', emoji:'🌮', time:20, protein:27,
+    desc:'Crisp folded tortillas packed with chicken, cheese and veg — naturally easy for little hands.',
+    kidTip:'Already kid-friendly as is — just keep the salsa mild and cut into small wedges.',
+    ingredients:[
+      {name:'Chicken breast', qty:500, unit:'g', cat:'Meat & Fish'},
+      {name:'Tortilla wraps', qty:10, unit:'whole', cat:'Bakery'},
+      {name:'Cheddar cheese', qty:250, unit:'g', cat:'Dairy & Eggs'},
+      {name:'Red pepper', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Sweetcorn (frozen)', qty:200, unit:'g', cat:'Frozen'},
+      {name:'Spring onion', qty:3, unit:'whole', cat:'Produce'},
+      {name:'Mild salsa', qty:1, unit:'jar', cat:'Pantry & Dry Goods'},
+    ],
+    steps:[
+      'Dice and fry chicken and pepper until cooked through, about 8 minutes. Stir in sweetcorn and spring onion.',
+      'Layer filling and grated cheese between tortillas.',
+      'Dry-fry each quesadilla 2-3 minutes per side until golden and cheese has melted, then cut into wedges.'
+    ]
+  },
+  {
+    id:'r13', name:'Prawn & Chorizo Rice', emoji:'🍤', time:25, protein:26,
+    desc:'A one-pan Spanish-style rice with smoky chorizo and juicy prawns.',
+    kidTip:'Chop prawns small, double-check for shell, and keep chorizo light for young palates.',
+    ingredients:[
+      {name:'Raw king prawns', qty:400, unit:'g', cat:'Meat & Fish'},
+      {name:'Chorizo', qty:150, unit:'g', cat:'Meat & Fish'},
+      {name:'Rice', qty:400, unit:'g', cat:'Pantry & Dry Goods'},
+      {name:'Red pepper', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Onion', qty:1, unit:'whole', cat:'Produce'},
+      {name:'Garlic', qty:2, unit:'cloves', cat:'Produce'},
+      {name:'Peas (frozen)', qty:200, unit:'g', cat:'Frozen'},
+      {name:'Stock (chicken or veg)', qty:1, unit:'litre', cat:'Pantry & Dry Goods'},
+      {name:'Smoked paprika', qty:1, unit:'tsp', cat:'Herbs & Spices', staple:true},
+      {name:'Tinned chopped tomatoes', qty:1, unit:'tin (400g)', cat:'Pantry & Dry Goods'},
+    ],
+    steps:[
+      'Fry diced chorizo, onion, pepper and garlic for 5 minutes.',
+      'Stir in rice, paprika, tomatoes and stock, simmer gently 15 minutes.',
+      'Stir in prawns and peas for the final 5 minutes until prawns are pink and cooked through.'
+    ]
+  },
+  {
+    id:'r14', name:'Mild Chicken Curry with Rice', emoji:'🍛', time:25, protein:35,
+    desc:'A gentle, family-friendly curry with coconut milk and mild spices, served over rice.',
+    kidTip:'Keep the curry powder mild and set aside a portion for the kids before adding any extra spice for the adults.',
+    ingredients:[
+      {name:'Chicken thighs (boneless)', qty:700, unit:'g', cat:'Meat & Fish'},
+      {name:'Onion', qty:2, unit:'whole', cat:'Produce'},
+      {name:'Garlic', qty:3, unit:'cloves', cat:'Produce'},
+      {name:'Ginger', qty:1, unit:'piece', cat:'Produce'},
+      {name:'Tinned chopped tomatoes', qty:1, unit:'tin (400g)', cat:'Pantry & Dry Goods'},
+      {name:'Coconut milk', qty:1, unit:'tin (400ml)', cat:'Pantry & Dry Goods'},
+      {name:'Rice', qty:400, unit:'g', cat:'Pantry & Dry Goods'},
+      {name:'Peas (frozen)', qty:200, unit:'g', cat:'Frozen'},
+      {name:'Mild curry powder', qty:2, unit:'tbsp', cat:'Herbs & Spices', staple:true},
+      {name:'Olive oil', qty:1, unit:'tbsp', cat:'Pantry & Dry Goods', staple:true},
+    ],
+    steps:[
+      'Soften diced onion, garlic and ginger in oil for 5 minutes, stir in curry powder for 1 minute.',
+      'Add chicken, tomatoes and coconut milk, simmer 15-18 minutes until chicken is cooked through.',
+      'Stir in peas for the last 2 minutes, serve over rice.'
+    ]
+  },
+];
+
+const CATEGORY_ORDER = ['Produce','Meat & Fish','Dairy & Eggs','Bakery','Frozen'];
+const STAPLE_CATEGORY_ORDER = ['Pantry & Dry Goods','Herbs & Spices'];
+const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const DEFAULT_WEEK = ['r1','r2','r3','r4','r5','r6','r7'];
+const STORAGE_KEY = 'mealPlannerState_v1';
+
+let weekPlan = DEFAULT_WEEK.slice();
+let weekOffset = 0;
+let checkedItems = new Set();
+
+/* ---------------- Persistence ---------------- */
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      weekPlan, weekOffset, checked: Array.from(checkedItems)
+    }));
+  }catch(e){ /* storage unavailable — app still works, just won't remember between visits */ }
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return;
+    const data = JSON.parse(raw);
+    if(Array.isArray(data.weekPlan) && data.weekPlan.length === 7) weekPlan = data.weekPlan;
+    if(typeof data.weekOffset === 'number') weekOffset = data.weekOffset;
+    if(Array.isArray(data.checked)) checkedItems = new Set(data.checked);
+  }catch(e){ /* ignore corrupt/missing state */ }
+}
+
+function recipeById(id){ return RECIPES.find(r => r.id === id); }
+
+/* ---------------- Date helpers ---------------- */
+function getMondayOfCurrentWeek(){
+  const now = new Date();
+  const day = now.getDay(); // 0 Sun .. 6 Sat
+  const diff = (day === 0 ? -6 : 1) - day;
+  const monday = new Date(now);
+  monday.setDate(now.getDate() + diff);
+  monday.setHours(0,0,0,0);
+  return monday;
+}
+function formatWeekLabel(monday){
+  const sunday = new Date(monday);
+  sunday.setDate(monday.getDate() + 6);
+  const opts = {day:'numeric', month:'short'};
+  return monday.toLocaleDateString('en-GB', opts) + ' – ' + sunday.toLocaleDateString('en-GB', opts);
+}
+function formatDayDate(monday, index){
+  const d = new Date(monday);
+  d.setDate(monday.getDate() + index);
+  return d.toLocaleDateString('en-GB', {day:'numeric', month:'short'});
+}
+
+/* ---------------- Rendering ---------------- */
+function buildRecipeOptions(selectedId){
+  let html = '<option value="">— No meal chosen —</option>';
+  RECIPES.forEach(r => {
+    html += `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.emoji} ${r.name}</option>`;
+  });
+  return html;
+}
+
+function recipeDetailHTML(r){
+  return `
+    <div class="recipe-card">
+      <div class="rname">${r.emoji} ${r.name}</div>
+      <div class="badges">
+        <span class="badge">⏱ ${r.time} min</span>
+        <span class="badge">💪 ~${r.protein}g protein / adult</span>
+      </div>
+      <p class="desc">${r.desc}</p>
+      <div class="kid-tip">🧒 ${r.kidTip}</div>
+      <details class="method">
+        <summary>Ingredients &amp; method</summary>
+        <strong>Ingredients (serves 5)</strong>
+        <ul>${r.ingredients.map(i => `<li>${i.qty} ${i.unit !== 'to taste' ? i.unit : ''} ${i.name}`.trim() + '</li>').join('')}</ul>
+        <strong>Method</strong>
+        <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+      </details>
+    </div>
+  `;
+}
+
+function renderWeek(){
+  const monday = new Date(getMondayOfCurrentWeek());
+  monday.setDate(monday.getDate() + weekOffset * 7);
+  document.getElementById('weekLabel').textContent = formatWeekLabel(monday);
+
+  const grid = document.getElementById('weekGrid');
+  grid.innerHTML = DAYS.map((day, i) => {
+    const selectedId = weekPlan[i] || '';
+    const recipe = selectedId ? recipeById(selectedId) : null;
+    return `
+      <div class="day-card">
+        <div class="day-head">
+          <span class="day-name">${day}</span>
+          <span class="day-date">${formatDayDate(monday, i)}</span>
+        </div>
+        <select class="meal-select" onchange="updateDay(${i}, this.value)">
+          ${buildRecipeOptions(selectedId)}
+        </select>
+        ${recipe ? recipeDetailHTML(recipe) : '<div class="empty-slot">No meal picked for this day yet</div>'}
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLibrary(){
+  const grid = document.getElementById('libraryGrid');
+  grid.innerHTML = RECIPES.map(r => `<div class="lib-card">${recipeDetailHTML(r)}</div>`).join('');
+}
+
+function fmtQty(n){
+  const rounded = Math.round(n * 100) / 100;
+  return Number.isInteger(rounded) ? rounded : rounded.toFixed(2).replace(/0+$/,'').replace(/\.$/,'');
+}
+
+function getAggregatedIngredients(){
+  const map = {};
+  weekPlan.filter(Boolean).forEach(id => {
+    const r = recipeById(id);
+    r.ingredients.forEach(ing => {
+      const key = ing.name.toLowerCase() + '|' + ing.unit;
+      if(!map[key]){
+        map[key] = {name: ing.name, unit: ing.unit, qty: 0, cat: ing.cat, staple: !!ing.staple};
+      }
+      map[key].qty += ing.qty;
+    });
+  });
+  return Object.values(map);
+}
+
+function groupByCategory(items, order){
+  const groups = {};
+  order.forEach(c => groups[c] = []);
+  items.forEach(it => {
+    if(!groups[it.cat]) groups[it.cat] = [];
+    groups[it.cat].push(it);
+  });
+  return order.map(cat => ({cat, items: groups[cat] || []})).filter(g => g.items.length);
+}
+
+function itemKey(it){ return (it.name + '|' + it.unit).toLowerCase(); }
+
+function renderGroceryList(){
+  const all = getAggregatedIngredients();
+  const container = document.getElementById('groceryContent');
+
+  if(all.length === 0){
+    container.innerHTML = '<p class="empty-cart">Pick some meals for the week above and your grocery list will appear here.</p>';
+    return;
+  }
+
+  const fresh = all.filter(i => !i.staple);
+  const staples = all.filter(i => i.staple);
+
+  const freshGroups = groupByCategory(fresh, CATEGORY_ORDER);
+  const stapleGroups = groupByCategory(staples, STAPLE_CATEGORY_ORDER);
+
+  function renderGroup(g){
+    return `
+      <div class="gcat">
+        <h3>${g.cat}</h3>
+        <ul class="glist">
+          ${g.items.map(it => {
+            const key = itemKey(it);
+            const checked = checkedItems.has(key);
+            const qtyLabel = it.unit === 'to taste' ? 'to taste' : `${fmtQty(it.qty)} ${it.unit}`;
+            return `<li class="${checked ? 'checked' : ''}">
+                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleItem('${key.replace(/'/g,"\\'")}')">
+                <span class="qty">${qtyLabel}</span>
+                <span class="iname">${it.name}</span>
+              </li>`;
+          }).join('')}
+        </ul>
+      </div>
+    `;
+  }
+
+  let html = '<div class="grocery-columns">';
+  html += '<div>' + freshGroups.map(renderGroup).join('') + '</div>';
+  if(stapleGroups.length){
+    html += `<div>
+      <p class="staples-note">Store-cupboard check — you may already have some of these:</p>
+      ${stapleGroups.map(renderGroup).join('')}
+    </div>`;
+  }
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function toggleItem(key){
+  if(checkedItems.has(key)) checkedItems.delete(key);
+  else checkedItems.add(key);
+  renderGroceryList();
+  saveState();
+}
+
+/* ---------------- Actions ---------------- */
+function updateDay(index, value){
+  weekPlan[index] = value || null;
+  renderWeek();
+  renderGroceryList();
+  saveState();
+}
+
+function shuffleWeek(){
+  const pool = RECIPES.map(r => r.id);
+  for(let i = pool.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+  weekPlan = pool.slice(0, 7);
+  checkedItems = new Set();
+  renderWeek();
+  renderGroceryList();
+  saveState();
+  showToast('Week shuffled!');
+}
+
+function resetWeek(){
+  weekPlan = DEFAULT_WEEK.slice();
+  checkedItems = new Set();
+  renderWeek();
+  renderGroceryList();
+  saveState();
+  showToast('Reset to suggested plan');
+}
+
+function clearWeek(){
+  weekPlan = Array(7).fill(null);
+  checkedItems = new Set();
+  renderWeek();
+  renderGroceryList();
+  saveState();
+}
+
+function shiftWeek(delta){
+  weekOffset += delta;
+  renderWeek();
+  saveState();
+}
+
+function buildGroceryText(){
+  const all = getAggregatedIngredients();
+  if(all.length === 0) return 'No meals selected yet.';
+  const fresh = groupByCategory(all.filter(i => !i.staple), CATEGORY_ORDER);
+  const staples = groupByCategory(all.filter(i => i.staple), STAPLE_CATEGORY_ORDER);
+  let text = 'GROCERY LIST\n============\n\n';
+  fresh.forEach(g => {
+    text += g.cat.toUpperCase() + '\n';
+    g.items.forEach(it => {
+      const qtyLabel = it.unit === 'to taste' ? 'to taste' : `${fmtQty(it.qty)} ${it.unit}`;
+      text += `  [ ] ${qtyLabel} ${it.name}\n`;
+    });
+    text += '\n';
+  });
+  if(staples.length){
+    text += 'STORE-CUPBOARD CHECK (you may already have these)\n';
+    staples.forEach(g => {
+      text += g.cat.toUpperCase() + '\n';
+      g.items.forEach(it => {
+        const qtyLabel = it.unit === 'to taste' ? 'to taste' : `${fmtQty(it.qty)} ${it.unit}`;
+        text += `  [ ] ${qtyLabel} ${it.name}\n`;
+      });
+      text += '\n';
+    });
+  }
+  return text;
+}
+
+function downloadList(){
+  const text = buildGroceryText();
+  const blob = new Blob([text], {type:'text/plain'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'grocery-list.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('Downloaded grocery-list.txt');
+}
+
+function printList(){
+  window.print();
+}
+
+function copyList(){
+  const text = buildGroceryText();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!'))
+      .catch(() => showToast('Could not copy — try Download instead'));
+  } else {
+    showToast('Clipboard not available — try Download instead');
+  }
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------------- Install (PWA) ---------------- */
+let deferredInstallPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  document.getElementById('installBar').style.display = 'flex';
+});
+function installApp(){
+  if(!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.finally(() => {
+    deferredInstallPrompt = null;
+    document.getElementById('installBar').style.display = 'none';
+  });
+}
+window.addEventListener('appinstalled', () => {
+  document.getElementById('installBar').style.display = 'none';
+  showToast('App installed!');
+});
+
+/* ---------------- Init ---------------- */
+loadState();
+renderWeek();
+renderGroceryList();
+renderLibrary();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => { /* offline support unavailable, app still works online */ });
+  });
+  // When a new, updated service worker takes over (published after bumping
+  // CACHE_NAME in sw.js), automatically reload once so the phone picks up
+  // the new version without the user having to do anything.
+  let refreshedForUpdate = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshedForUpdate) return;
+    refreshedForUpdate = true;
+    window.location.reload();
+  });
+}
+</script>
+
+</body>
+</html>
