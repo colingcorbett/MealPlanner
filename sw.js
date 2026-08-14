@@ -3,7 +3,7 @@
 // for updates when THIS FILE's bytes change — if you edit index.html but
 // leave this string as-is, phones will silently keep serving the old
 // cached version forever.
-const CACHE_NAME = 'meal-planner-v2';
+const CACHE_NAME = 'meal-planner-v3';
 const ASSETS = [
   './',
   './index.html',

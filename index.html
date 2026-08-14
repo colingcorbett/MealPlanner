@@ -179,6 +179,21 @@
   .include-toggle.disabled{color:var(--muted);cursor:default;}
   .day-card.excluded .recipe-card{opacity:0.5;}
 
+  /* Tabs */
+  .tabs{
+    display:flex;gap:4px;overflow-x:auto;margin-bottom:22px;
+    border-bottom:2px solid var(--line);
+  }
+  .tab-btn{
+    background:transparent;border:none;border-radius:10px 10px 0 0;
+    padding:11px 16px;font-weight:700;color:var(--muted);white-space:nowrap;
+    border-bottom:3px solid transparent;margin-bottom:-2px;
+  }
+  .tab-btn:hover{background:var(--green-100);color:var(--green-900);}
+  .tab-btn.active{color:var(--green-700);border-bottom-color:var(--green-700);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;}
+
   .library-grid{
     display:grid;
     grid-template-columns: repeat(auto-fit, minmax(260px,1fr));
@@ -188,6 +203,13 @@
     background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--shadow);
   }
   .lib-card .rname{font-weight:700;margin-bottom:2px;}
+  .custom-badge{
+    display:inline-block;background:var(--amber);color:#fff;font-size:0.68rem;font-weight:700;
+    border-radius:12px;padding:2px 8px;margin-left:2px;vertical-align:middle;
+  }
+  .lib-card-actions{display:flex;gap:8px;margin-top:8px;}
+  .lib-card-actions button{padding:6px 11px;font-size:0.78rem;}
+  .library-subhead{color:var(--green-900);font-size:1rem;margin:0 0 10px;}
 
   .grocery-panel{
     background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
@@ -211,6 +233,49 @@
   .staples-note{font-size:0.82rem;color:var(--muted);margin:0 0 10px;}
   .empty-cart{color:var(--muted);font-size:0.9rem;padding:10px 0;}
 
+  /* Add-recipe form */
+  .scan-box{
+    border:1.5px dashed var(--green-600);border-radius:12px;padding:18px;text-align:center;
+    background:var(--green-50);margin-bottom:20px;
+  }
+  .scan-box input[type=file]{display:block;margin:10px auto 0;font-size:0.85rem;max-width:100%;}
+  .scan-status{font-size:0.85rem;color:var(--green-700);margin-top:10px;min-height:1.2em;}
+  .scan-raw{margin-top:10px;font-size:0.8rem;text-align:left;}
+  .scan-raw summary{cursor:pointer;color:var(--green-700);font-weight:600;}
+  .scan-raw textarea{width:100%;min-height:100px;font-family:monospace;font-size:0.75rem;margin-top:6px;}
+
+  .form-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);
+    padding:18px 20px;margin-bottom:20px;
+  }
+  .form-row{margin-bottom:14px;}
+  .form-row label{display:block;font-size:0.82rem;font-weight:700;color:var(--green-900);margin-bottom:5px;}
+  .form-row input[type=text], .form-row input[type=number], .form-row textarea{
+    width:100%;padding:9px 10px;border-radius:9px;border:1px solid var(--line);
+    background:var(--green-50);font-size:0.9rem;font-family:inherit;color:var(--ink);
+  }
+  .form-row textarea{resize:vertical;min-height:50px;}
+  .form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+
+  .ing-row, .step-row{
+    display:flex;gap:8px;margin-bottom:8px;align-items:center;flex-wrap:wrap;
+  }
+  .ing-row input, .ing-row select{
+    padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--green-50);
+    font-size:0.85rem;font-family:inherit;color:var(--ink);
+  }
+  .ing-row input.qty-input{flex:0 0 64px;}
+  .ing-row input.unit-input{flex:0 0 84px;}
+  .ing-row input.name-input{flex:2;min-width:110px;}
+  .ing-row select{flex:0 0 150px;}
+  .ing-row label.staple-chk{display:flex;align-items:center;gap:4px;font-size:0.75rem;color:var(--muted);flex:0 0 auto;white-space:nowrap;}
+  .step-row textarea{flex:1;min-height:40px;padding:8px 9px;border-radius:8px;border:1px solid var(--line);background:var(--green-50);font-family:inherit;font-size:0.85rem;}
+  .row-remove{
+    background:#fff0ee;border-color:#f2c9c2;color:#b3402f;padding:6px 9px;font-size:0.8rem;flex:0 0 auto;
+  }
+  .row-remove:hover{background:#fde0db;}
+  .add-row-btn{margin-top:2px;}
+
   footer.note{
     max-width:1100px;margin:34px auto 0;padding:0 18px;color:var(--muted);font-size:0.8rem;
   }
@@ -227,6 +292,9 @@
     header.top h1{font-size:1.4rem;}
     .week-nav{margin-left:0;width:100%;justify-content:space-between;}
     .controls-row{flex-direction:column;align-items:stretch;}
+    .form-grid-2{grid-template-columns:1fr;}
+    .ing-row{flex-direction:column;align-items:stretch;}
+    .ing-row input, .ing-row select{flex:1 1 auto;width:100%;}
   }
 
   @media (display-mode: standalone){
@@ -234,7 +302,7 @@
   }
 
   @media print{
-    header.top, .controls-row, section.plan-section, section.library-section, .grocery-actions, footer.note, .toast{display:none !important;}
+    header.top, .tabs, .controls-row, .grocery-actions, footer.note, .toast{display:none !important;}
     body{background:#fff;padding:0;}
     section.grocery-section{margin-top:0;}
     .grocery-panel{box-shadow:none;border:none;padding:0;}
@@ -262,51 +330,135 @@
 
 <div class="wrap">
 
-  <section class="plan-section">
-    <h2>This week's dinners</h2>
-    <p class="section-sub">A plan is pre-filled below so you never start from a blank page — swap any day using the dropdown, or shuffle the whole week. Tick "Add to grocery list" on the meals you actually want to shop for this trip. Your picks are saved automatically on this device.</p>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabbtn-week" onclick="showTab('week')">📅 This Week</button>
+    <button class="tab-btn" id="tabbtn-grocery" onclick="showTab('grocery')">🛒 Grocery List</button>
+    <button class="tab-btn" id="tabbtn-library" onclick="showTab('library')">📖 Recipe Library</button>
+    <button class="tab-btn" id="tabbtn-add" onclick="showTab('add')">➕ Add Recipe</button>
+  </div>
 
-    <div class="controls-row">
-      <button class="primary" onclick="shuffleWeek()">🔀 Shuffle whole week</button>
-      <button onclick="resetWeek()">↺ Reset to suggested plan</button>
-      <button onclick="clearWeek()">✕ Clear all</button>
-      <button onclick="setAllIncluded(true)">☑ Select all for list</button>
-      <button onclick="setAllIncluded(false)">☐ Clear list selection</button>
-      <div class="week-nav">
-        <button class="icon-btn" onclick="shiftWeek(-1)" title="Previous week">◀</button>
-        <span class="week-label" id="weekLabel"></span>
-        <button class="icon-btn" onclick="shiftWeek(1)" title="Next week">▶</button>
+  <div class="tab-panel active" id="tab-week">
+    <section class="plan-section">
+      <h2>This week's dinners</h2>
+      <p class="section-sub">A plan is pre-filled below so you never start from a blank page — swap any day using the dropdown, or shuffle the whole week. Tick "Add to grocery list" on the meals you actually want to shop for this trip. Your picks are saved automatically on this device.</p>
+
+      <div class="controls-row">
+        <button class="primary" onclick="shuffleWeek()">🔀 Shuffle whole week</button>
+        <button onclick="resetWeek()">↺ Reset to suggested plan</button>
+        <button onclick="clearWeek()">✕ Clear all</button>
+        <button onclick="setAllIncluded(true)">☑ Select all for list</button>
+        <button onclick="setAllIncluded(false)">☐ Clear list selection</button>
+        <div class="week-nav">
+          <button class="icon-btn" onclick="shiftWeek(-1)" title="Previous week">◀</button>
+          <span class="week-label" id="weekLabel"></span>
+          <button class="icon-btn" onclick="shiftWeek(1)" title="Next week">▶</button>
+        </div>
       </div>
-    </div>
 
-    <div class="week-grid" id="weekGrid"></div>
-  </section>
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+  </div>
 
-  <section class="grocery-section">
-    <h2>🛒 Grocery list</h2>
-    <p class="section-sub">Built automatically from the meals you've ticked above — duplicate ingredients across meals are combined into one line (so "1kg chicken" + "0.5kg chicken" becomes "1.5kg chicken"), and everything is organised by supermarket section so you're not doubling back on yourself.</p>
+  <div class="tab-panel" id="tab-grocery">
+    <section class="grocery-section">
+      <h2>🛒 Grocery list</h2>
+      <p class="section-sub">Built automatically from the meals you've ticked on the This Week tab — duplicate ingredients across meals are combined into one line (so "1kg chicken" + "0.5kg chicken" becomes "1.5kg chicken"), and everything is organised by supermarket section so you're not doubling back on yourself.</p>
 
-    <div class="grocery-panel">
-      <div class="grocery-actions">
-        <button class="primary" onclick="renderGroceryList()">↻ Refresh list</button>
-        <button onclick="printList()">🖨️ Print</button>
-        <button onclick="downloadList()">⬇️ Download .txt</button>
-        <button onclick="copyList()">📋 Copy to clipboard</button>
+      <div class="grocery-panel">
+        <div class="grocery-actions">
+          <button class="primary" onclick="renderGroceryList()">↻ Refresh list</button>
+          <button onclick="printList()">🖨️ Print</button>
+          <button onclick="downloadList()">⬇️ Download .txt</button>
+          <button onclick="copyList()">📋 Copy to clipboard</button>
+        </div>
+        <div id="groceryContent"></div>
       </div>
-      <div id="groceryContent"></div>
-    </div>
-  </section>
+    </section>
+  </div>
 
-  <section class="library-section">
-    <h2>📖 Recipe library</h2>
-    <p class="section-sub">All 14 meals in the rotation, in case you want to browse ingredients or method before picking a day.</p>
-    <div class="library-grid" id="libraryGrid"></div>
-  </section>
+  <div class="tab-panel" id="tab-library">
+    <section class="library-section">
+      <h2>📖 Recipe library</h2>
+      <p class="section-sub">Browse ingredients or method before picking a day — includes any recipes you've added yourself.</p>
+      <div id="libraryGrid"></div>
+    </section>
+  </div>
+
+  <div class="tab-panel" id="tab-add">
+    <section class="add-section">
+      <h2>➕ Add a recipe</h2>
+      <p class="section-sub">Scan a photo or PDF of a recipe to pre-fill the form below, or just type it in yourself. Always double-check the scanned quantities and units before saving — they drive the grocery list totals.</p>
+
+      <div class="scan-box">
+        <strong>📷 Scan a recipe</strong>
+        <p style="margin:6px 0 0;font-size:0.85rem;color:var(--muted);">Upload a photo or PDF of a recipe card. This reads the text on your device and does its best to fill in the fields below — needs an internet connection the first time you use it in a session, and works best on clear, well-lit text.</p>
+        <input type="file" id="scanFileInput" accept="image/*,application/pdf" onchange="handleScanFile(this.files[0])">
+        <div class="scan-status" id="scanStatus"></div>
+        <details class="scan-raw" id="scanRawWrap" style="display:none;">
+          <summary>Show raw extracted text</summary>
+          <textarea id="scanRawText" readonly></textarea>
+        </details>
+      </div>
+
+      <div class="form-card">
+        <input type="hidden" id="editingRecipeId" value="">
+        <div class="form-row">
+          <label for="f-name">Recipe name *</label>
+          <input type="text" id="f-name" placeholder="e.g. Honey Garlic Salmon Traybake">
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="f-emoji">Emoji</label>
+            <input type="text" id="f-emoji" maxlength="4" placeholder="🍽️" value="🍽️">
+          </div>
+          <div class="form-row">
+            <label for="f-time">Time (minutes)</label>
+            <input type="number" id="f-time" min="1" placeholder="25">
+          </div>
+        </div>
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label for="f-protein">Protein per adult (g, optional)</label>
+            <input type="number" id="f-protein" min="0" placeholder="30">
+          </div>
+          <div class="form-row">
+            <label for="f-servings">Serves (optional note)</label>
+            <input type="text" id="f-servings" placeholder="5 (2 adults, 3 kids)">
+          </div>
+        </div>
+        <div class="form-row">
+          <label for="f-desc">Short description</label>
+          <textarea id="f-desc" placeholder="A one-line description of the dish"></textarea>
+        </div>
+        <div class="form-row">
+          <label for="f-kidtip">Kid-friendly tip (optional)</label>
+          <textarea id="f-kidtip" placeholder="How to adapt this for younger children"></textarea>
+        </div>
+
+        <div class="form-row">
+          <label>Ingredients (scaled for your household)</label>
+          <div id="ingredientRows"></div>
+          <button type="button" class="add-row-btn" onclick="addIngredientRow()">+ Add ingredient</button>
+        </div>
+
+        <div class="form-row">
+          <label>Method</label>
+          <div id="stepRows"></div>
+          <button type="button" class="add-row-btn" onclick="addStepRow()">+ Add step</button>
+        </div>
+
+        <div class="controls-row" style="margin-top:10px;">
+          <button class="primary" onclick="saveRecipeForm()">💾 Save recipe</button>
+          <button onclick="resetRecipeForm()">✕ Clear form</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
 </div>
 
 <footer class="note">
-  <p>Your weekly plan and checked-off grocery items are saved automatically on this device (they live in this browser/app only, not in the cloud). Install this page as an app from the banner above for one-tap access and offline use even without signal.</p>
+  <p>Your weekly plan, grocery ticks, and any recipes you've added are saved automatically on this device (they live in this browser/app only, not in the cloud). Install this page as an app from the banner above for one-tap access and offline use — the only thing that needs a connection is scanning a new recipe photo or PDF.</p>
 </footer>
 
 <div class="toast" id="toast"></div>
@@ -619,9 +771,11 @@ const RECIPES = [
 
 const CATEGORY_ORDER = ['Produce','Meat & Fish','Dairy & Eggs','Bakery','Frozen'];
 const STAPLE_CATEGORY_ORDER = ['Pantry & Dry Goods','Herbs & Spices'];
+const CATEGORY_OPTIONS = CATEGORY_ORDER.concat(STAPLE_CATEGORY_ORDER);
 const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
 const DEFAULT_WEEK = ['r1','r2','r3','r4','r5','r6','r7'];
 const STORAGE_KEY = 'mealPlannerState_v1';
+const RECIPES_STORAGE_KEY = 'mealPlannerCustomRecipes_v1';
 
 let weekPlan = DEFAULT_WEEK.slice();
 let weekOffset = 0;
@@ -629,6 +783,12 @@ let checkedItems = new Set();
 // Whether each day's meal (if any) should contribute to the grocery list below.
 // Defaults to true for every day — untick a day to leave it out of this week's shop.
 let includedDays = Array(7).fill(true);
+// Recipes added by the user (manually or via scan) — kept separate from the
+// built-in RECIPES list so they can be added/edited/deleted independently.
+let customRecipes = [];
+let currentTab = 'week';
+let ingRowCounter = 0;
+let stepRowCounter = 0;
 
 /* ---------------- Persistence ---------------- */
 function saveState(){
@@ -651,7 +811,24 @@ function loadState(){
   }catch(e){ /* ignore corrupt/missing state */ }
 }
 
-function recipeById(id){ return RECIPES.find(r => r.id === id); }
+function saveCustomRecipes(){
+  try{ localStorage.setItem(RECIPES_STORAGE_KEY, JSON.stringify(customRecipes)); }
+  catch(e){ /* storage unavailable — custom recipes will only last this session */ }
+}
+
+function loadCustomRecipes(){
+  try{
+    const raw = localStorage.getItem(RECIPES_STORAGE_KEY);
+    if(raw) customRecipes = JSON.parse(raw) || [];
+  }catch(e){ customRecipes = []; }
+}
+
+function allRecipes(){ return RECIPES.concat(customRecipes); }
+function recipeById(id){ return allRecipes().find(r => r.id === id); }
+function esc(str){
+  return String(str === undefined || str === null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
 
 /* ---------------- Date helpers ---------------- */
 function getMondayOfCurrentWeek(){
@@ -678,28 +855,28 @@ function formatDayDate(monday, index){
 /* ---------------- Rendering ---------------- */
 function buildRecipeOptions(selectedId){
   let html = '<option value="">— No meal chosen —</option>';
-  RECIPES.forEach(r => {
-    html += `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${r.emoji} ${r.name}</option>`;
+  allRecipes().forEach(r => {
+    html += `<option value="${r.id}" ${r.id === selectedId ? 'selected' : ''}>${esc(r.emoji)} ${esc(r.name)}</option>`;
   });
   return html;
 }
 
-function recipeDetailHTML(r){
+function recipeDetailHTML(r, extraBadge){
   return `
     <div class="recipe-card">
-      <div class="rname">${r.emoji} ${r.name}</div>
+      <div class="rname">${esc(r.emoji)} ${esc(r.name)}${extraBadge || ''}</div>
       <div class="badges">
         <span class="badge">⏱ ${r.time} min</span>
-        <span class="badge">💪 ~${r.protein}g protein / adult</span>
+        ${r.protein ? `<span class="badge">💪 ~${r.protein}g protein / adult</span>` : ''}
       </div>
-      <p class="desc">${r.desc}</p>
-      <div class="kid-tip">🧒 ${r.kidTip}</div>
+      <p class="desc">${esc(r.desc)}</p>
+      ${r.kidTip ? `<div class="kid-tip">🧒 ${esc(r.kidTip)}</div>` : ''}
       <details class="method">
         <summary>Ingredients &amp; method</summary>
-        <strong>Ingredients (serves 5)</strong>
-        <ul>${r.ingredients.map(i => `<li>${i.qty} ${i.unit !== 'to taste' ? i.unit : ''} ${i.name}`.trim() + '</li>').join('')}</ul>
+        <strong>Ingredients${r.servings ? ' (' + esc(r.servings) + ')' : ' (serves 5)'}</strong>
+        <ul>${r.ingredients.map(i => `<li>${esc(i.qty)} ${i.unit !== 'to taste' ? esc(i.unit) : ''} ${esc(i.name)}`.trim() + '</li>').join('')}</ul>
         <strong>Method</strong>
-        <ol>${r.steps.map(s => `<li>${s}</li>`).join('')}</ol>
+        <ol>${r.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>
       </details>
     </div>
   `;
@@ -734,9 +911,26 @@ function renderWeek(){
   }).join('');
 }
 
+function libraryCardHTML(r){
+  const badge = r.custom ? ' <span class="custom-badge">Your recipe</span>' : '';
+  const actions = r.custom ? `
+    <div class="lib-card-actions">
+      <button onclick="editCustomRecipe('${r.id}')">✏️ Edit</button>
+      <button class="row-remove" onclick="deleteCustomRecipe('${r.id}')">🗑️ Delete</button>
+    </div>` : '';
+  return `<div class="lib-card">${recipeDetailHTML(r, badge)}${actions}</div>`;
+}
+
 function renderLibrary(){
   const grid = document.getElementById('libraryGrid');
-  grid.innerHTML = RECIPES.map(r => `<div class="lib-card">${recipeDetailHTML(r)}</div>`).join('');
+  let html = '';
+  if(customRecipes.length){
+    html += `<h3 class="library-subhead">🧑‍🍳 Your recipes</h3>`;
+    html += `<div class="library-grid" style="margin-bottom:26px;">${customRecipes.map(libraryCardHTML).join('')}</div>`;
+    html += `<h3 class="library-subhead">📖 Built-in recipes</h3>`;
+  }
+  html += `<div class="library-grid">${RECIPES.map(libraryCardHTML).join('')}</div>`;
+  grid.innerHTML = html;
 }
 
 function fmtQty(n){
@@ -954,6 +1148,373 @@ function showToast(msg){
   window._toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+/* ---------------- Tabs ---------------- */
+const TAB_IDS = ['week','grocery','library','add'];
+function showTab(name){
+  currentTab = name;
+  TAB_IDS.forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === name);
+    document.getElementById('tabbtn-' + t).classList.toggle('active', t === name);
+  });
+  if(name === 'grocery') renderGroceryList();
+  window.scrollTo({top: 0, behavior: 'instant'});
+}
+
+/* ---------------- Add-recipe form: dynamic rows ---------------- */
+function addIngredientRow(prefill){
+  const id = 'ing-' + (ingRowCounter++);
+  const p = prefill || {};
+  const wrap = document.getElementById('ingredientRows');
+  const div = document.createElement('div');
+  div.className = 'ing-row';
+  div.id = id;
+  const catOptions = CATEGORY_OPTIONS.map(c => `<option value="${c}" ${p.cat === c ? 'selected' : ''}>${c}</option>`).join('');
+  div.innerHTML = `
+    <input type="text" class="qty-input" placeholder="Qty" value="${p.qty !== undefined ? esc(p.qty) : ''}">
+    <input type="text" class="unit-input" placeholder="Unit" value="${esc(p.unit || '')}">
+    <input type="text" class="name-input" placeholder="Ingredient name" value="${esc(p.name || '')}">
+    <select>${catOptions}</select>
+    <label class="staple-chk"><input type="checkbox" ${p.staple ? 'checked' : ''}> Staple</label>
+    <button type="button" class="row-remove" onclick="document.getElementById('${id}').remove()">✕</button>
+  `;
+  wrap.appendChild(div);
+}
+
+function addStepRow(prefill){
+  const id = 'step-' + (stepRowCounter++);
+  const wrap = document.getElementById('stepRows');
+  const div = document.createElement('div');
+  div.className = 'step-row';
+  div.id = id;
+  div.innerHTML = `
+    <textarea placeholder="Describe this step">${esc(prefill || '')}</textarea>
+    <button type="button" class="row-remove" onclick="document.getElementById('${id}').remove()">✕</button>
+  `;
+  wrap.appendChild(div);
+}
+
+/* ---------------- Add-recipe form: save / edit / delete ---------------- */
+function resetRecipeForm(){
+  document.getElementById('editingRecipeId').value = '';
+  document.getElementById('f-name').value = '';
+  document.getElementById('f-emoji').value = '🍽️';
+  document.getElementById('f-time').value = '';
+  document.getElementById('f-protein').value = '';
+  document.getElementById('f-servings').value = '';
+  document.getElementById('f-desc').value = '';
+  document.getElementById('f-kidtip').value = '';
+  document.getElementById('ingredientRows').innerHTML = '';
+  document.getElementById('stepRows').innerHTML = '';
+  addIngredientRow();
+  addStepRow();
+  document.getElementById('scanStatus').textContent = '';
+  document.getElementById('scanRawWrap').style.display = 'none';
+  document.getElementById('scanFileInput').value = '';
+}
+
+function collectIngredientRows(){
+  return Array.from(document.querySelectorAll('#ingredientRows .ing-row')).map(row => {
+    const name = row.querySelector('.name-input').value.trim();
+    if(!name) return null;
+    const qtyVal = row.querySelector('.qty-input').value.trim().replace(',', '.');
+    const unit = row.querySelector('.unit-input').value.trim();
+    const cat = row.querySelector('select').value;
+    const staple = row.querySelector('input[type=checkbox]').checked;
+    const qty = parseFloat(qtyVal);
+    return { name, qty: isNaN(qty) ? 1 : qty, unit: unit || 'whole', cat, staple };
+  }).filter(Boolean);
+}
+
+function collectStepRows(){
+  return Array.from(document.querySelectorAll('#stepRows .step-row textarea'))
+    .map(t => t.value.trim())
+    .filter(Boolean);
+}
+
+function saveRecipeForm(){
+  const name = document.getElementById('f-name').value.trim();
+  if(!name){
+    alert('Please give the recipe a name before saving.');
+    return;
+  }
+  const ingredients = collectIngredientRows();
+  if(ingredients.length === 0){
+    alert('Add at least one ingredient before saving.');
+    return;
+  }
+  const steps = collectStepRows();
+
+  const editingId = document.getElementById('editingRecipeId').value;
+  const recipe = {
+    id: editingId || ('custom-' + Date.now()),
+    custom: true,
+    name,
+    emoji: document.getElementById('f-emoji').value.trim() || '🍽️',
+    time: parseInt(document.getElementById('f-time').value, 10) || 25,
+    protein: parseInt(document.getElementById('f-protein').value, 10) || 0,
+    servings: document.getElementById('f-servings').value.trim(),
+    desc: document.getElementById('f-desc').value.trim(),
+    kidTip: document.getElementById('f-kidtip').value.trim(),
+    ingredients,
+    steps: steps.length ? steps : ['No method added yet.'],
+  };
+
+  if(editingId){
+    const idx = customRecipes.findIndex(r => r.id === editingId);
+    if(idx >= 0) customRecipes[idx] = recipe; else customRecipes.push(recipe);
+  } else {
+    customRecipes.push(recipe);
+  }
+
+  saveCustomRecipes();
+  renderLibrary();
+  renderWeek(); // so the new/edited recipe shows up in every day's dropdown
+  resetRecipeForm();
+  showTab('library');
+  showToast(editingId ? 'Recipe updated!' : 'Recipe added to your library!');
+}
+
+function editCustomRecipe(id){
+  const r = customRecipes.find(x => x.id === id);
+  if(!r) return;
+  document.getElementById('editingRecipeId').value = r.id;
+  document.getElementById('f-name').value = r.name;
+  document.getElementById('f-emoji').value = r.emoji || '🍽️';
+  document.getElementById('f-time').value = r.time || '';
+  document.getElementById('f-protein').value = r.protein || '';
+  document.getElementById('f-servings').value = r.servings || '';
+  document.getElementById('f-desc').value = r.desc || '';
+  document.getElementById('f-kidtip').value = r.kidTip || '';
+  document.getElementById('ingredientRows').innerHTML = '';
+  document.getElementById('stepRows').innerHTML = '';
+  (r.ingredients || []).forEach(ing => addIngredientRow(ing));
+  (r.steps || []).forEach(s => addStepRow(s));
+  document.getElementById('scanStatus').textContent = '';
+  document.getElementById('scanRawWrap').style.display = 'none';
+  showTab('add');
+}
+
+function deleteCustomRecipe(id){
+  const r = customRecipes.find(x => x.id === id);
+  if(!r) return;
+  if(!confirm(`Delete "${r.name}"? This can't be undone.`)) return;
+  customRecipes = customRecipes.filter(x => x.id !== id);
+  weekPlan = weekPlan.map(pid => pid === id ? null : pid); // clear it from any day it's assigned to
+  saveCustomRecipes();
+  saveState();
+  renderLibrary();
+  renderWeek();
+  renderGroceryList();
+  showToast('Recipe deleted');
+}
+
+/* ---------------- Recipe scanning: OCR (images) + text extraction (PDF) ---------------- */
+let tesseractLoaded = false;
+let pdfjsLoaded = false;
+
+function loadScript(src){
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = resolve;
+    s.onerror = () => reject(new Error('could not load ' + src));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureTesseract(){
+  if(window.Tesseract) return;
+  await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+}
+
+async function ensurePdfJs(){
+  if(window.pdfjsLib) return;
+  await loadScript('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js');
+  window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+}
+
+function setScanStatus(msg){
+  document.getElementById('scanStatus').textContent = msg;
+}
+
+function fileToDataUrl(file){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+async function ocrImageFile(file){
+  const dataUrl = await fileToDataUrl(file);
+  const result = await window.Tesseract.recognize(dataUrl, 'eng');
+  return result.data.text;
+}
+
+async function extractPdfText(file){
+  const buffer = await file.arrayBuffer();
+  const pdf = await window.pdfjsLib.getDocument({ data: buffer }).promise;
+  const maxPages = Math.min(pdf.numPages, 6);
+  let text = '';
+  for(let i = 1; i <= maxPages; i++){
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    // pdf.js splits text into fragments, not lines — items flag hasEOL when
+    // they end a visual line, which we use to rebuild real line breaks
+    // (otherwise "Ingredients" and the ingredient lines all run together).
+    let pageText = '';
+    content.items.forEach(item => {
+      pageText += item.str;
+      pageText += item.hasEOL ? '\n' : ' ';
+    });
+    text += pageText + '\n';
+  }
+
+  // Barely any embedded text usually means a scanned/image-only PDF —
+  // fall back to rendering each page as an image and running OCR on it.
+  if(text.trim().length < 20){
+    setScanStatus('📄 No embedded text found — scanning the PDF pages as images instead (this can take a minute)…');
+    await ensureTesseract();
+    text = '';
+    for(let i = 1; i <= maxPages; i++){
+      const page = await pdf.getPage(i);
+      const viewport = page.getViewport({ scale: 2 });
+      const canvas = document.createElement('canvas');
+      canvas.width = viewport.width;
+      canvas.height = viewport.height;
+      await page.render({ canvasContext: canvas.getContext('2d'), viewport }).promise;
+      const result = await window.Tesseract.recognize(canvas.toDataURL('image/png'), 'eng');
+      text += result.data.text + '\n';
+    }
+  }
+  return text;
+}
+
+async function handleScanFile(file){
+  if(!file) return;
+  const rawWrap = document.getElementById('scanRawWrap');
+  rawWrap.style.display = 'none';
+  try{
+    let text = '';
+    if(file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')){
+      setScanStatus('📄 Loading PDF reader…');
+      await ensurePdfJs();
+      text = await extractPdfText(file);
+    } else if(file.type.startsWith('image/')){
+      setScanStatus('🔎 Loading text scanner (first time only, needs a connection)…');
+      await ensureTesseract();
+      setScanStatus('🔎 Reading text from the image… this can take 10-30 seconds.');
+      text = await ocrImageFile(file);
+    } else {
+      setScanStatus("That file type isn't supported — try a photo (JPG/PNG) or a PDF.");
+      return;
+    }
+
+    if(!text || text.trim().length < 5){
+      setScanStatus("Couldn't find any readable text in that file — try a clearer photo, or just fill in the form manually below.");
+      return;
+    }
+
+    document.getElementById('scanRawText').value = text;
+    rawWrap.style.display = 'block';
+
+    applyParsedRecipe(parseRecipeText(text));
+    setScanStatus('✅ Done — review and correct the fields below (especially quantities and units), then save.');
+  }catch(err){
+    console.error(err);
+    setScanStatus('⚠️ Something went wrong reading that file (' + err.message + '). Check your connection, or fill in the form manually below.');
+  }
+}
+
+/* ---------------- Heuristic recipe-text parser ---------------- */
+const UNIT_WORDS = ['g','kg','ml','l','litre','litres','tbsp','tablespoon','tablespoons','tsp','teaspoon','teaspoons',
+  'cup','cups','whole','clove','cloves','tin','tins','can','cans','pack','packs','packet','packets','bunch','bunches',
+  'slice','slices','stick','sticks','loaf','loaves','jar','jars','piece','pieces','sprig','sprigs'];
+const UNIT_NORMALISE = {
+  tablespoon:'tbsp', tablespoons:'tbsp', teaspoon:'tsp', teaspoons:'tsp',
+  litre:'l', litres:'l', clove:'cloves', tin:'tin (400g)', tins:'tin (400g)',
+  can:'tin (400g)', cans:'tin (400g)', packet:'pack', packets:'packs',
+  bunches:'bunch', slices:'slice', sticks:'stick', loaves:'loaf', jars:'jar',
+  pieces:'piece', sprigs:'sprig',
+};
+const FRACTION_MAP = {'¼':0.25,'½':0.5,'¾':0.75,'⅓':1/3,'⅔':2/3,'⅛':0.125};
+
+function parseQtyToken(token){
+  if(FRACTION_MAP[token] !== undefined) return FRACTION_MAP[token];
+  if(/^\d+\/\d+$/.test(token)){
+    const parts = token.split('/');
+    const n = Number(parts[0]), d = Number(parts[1]);
+    return d ? n / d : null;
+  }
+  const n = parseFloat(token.replace(',', '.'));
+  return isNaN(n) ? null : n;
+}
+
+function parseIngredientLine(line){
+  const text = line.replace(/^[-*••]\s*/, '').trim();
+  if(!text) return null;
+  const unitPattern = UNIT_WORDS.join('|');
+  const re = new RegExp('^([\\d.,/¼½¾⅓⅔⅛\\s]+)\\s*(' + unitPattern + ')?\\.?\\s+(.+)$', 'i');
+  const m = text.match(re);
+  if(m){
+    const qtyTokens = m[1].trim().split(/\s+/).filter(Boolean);
+    let qty = 0;
+    qtyTokens.forEach(tok => { const v = parseQtyToken(tok); if(v !== null) qty += v; });
+    let unit = (m[2] || '').toLowerCase();
+    unit = UNIT_NORMALISE[unit] || unit || 'whole';
+    return { qty: qty || 1, unit, name: m[3].trim(), cat: 'Produce', staple: false };
+  }
+  return { qty: 1, unit: '', name: text, cat: 'Produce', staple: false };
+}
+
+function parseRecipeText(text){
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const title = lines[0] || '';
+
+  const ingHeaderIdx = lines.findIndex(l => /^ingredients?\b/i.test(l));
+  const stepHeaderIdx = lines.findIndex((l, i) =>
+    i > (ingHeaderIdx >= 0 ? ingHeaderIdx : -1) && /^(method|instructions|steps|directions|preparation)\b/i.test(l));
+
+  const unstructured = ingHeaderIdx < 0 && stepHeaderIdx < 0;
+  let ingredientLines = [], stepLines = [];
+
+  if(ingHeaderIdx >= 0){
+    const end = stepHeaderIdx >= 0 ? stepHeaderIdx : lines.length;
+    ingredientLines = lines.slice(ingHeaderIdx + 1, end);
+  }
+  if(stepHeaderIdx >= 0){
+    stepLines = lines.slice(stepHeaderIdx + 1);
+  }
+
+  const ingredients = ingredientLines.map(parseIngredientLine).filter(Boolean);
+  const steps = stepLines
+    .map(l => l.replace(/^\s*(?:\d+[.):]|step\s*\d+[:.]?|[-*••])\s*/i, '').trim())
+    .filter(Boolean);
+
+  return { title, ingredients, steps, unstructured, rawLines: lines };
+}
+
+function applyParsedRecipe(parsed){
+  document.getElementById('f-name').value = parsed.title || '';
+  document.getElementById('ingredientRows').innerHTML = '';
+  document.getElementById('stepRows').innerHTML = '';
+
+  if(parsed.unstructured){
+    // Couldn't find clear "Ingredients"/"Method" headings — drop everything
+    // into editable step rows (nothing is lost) plus one blank ingredient row,
+    // so it's ready to sort into the right fields by hand.
+    const rest = parsed.rawLines.slice(1);
+    if(rest.length) rest.forEach(l => addStepRow(l)); else addStepRow();
+    addIngredientRow();
+  } else {
+    if(parsed.ingredients.length) parsed.ingredients.forEach(ing => addIngredientRow(ing));
+    else addIngredientRow();
+    if(parsed.steps.length) parsed.steps.forEach(s => addStepRow(s));
+    else addStepRow();
+  }
+}
+
 /* ---------------- Install (PWA) ---------------- */
 let deferredInstallPrompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -976,9 +1537,11 @@ window.addEventListener('appinstalled', () => {
 
 /* ---------------- Init ---------------- */
 loadState();
+loadCustomRecipes();
 renderWeek();
 renderGroceryList();
 renderLibrary();
+resetRecipeForm();
 
 if('serviceWorker' in navigator){
   window.addEventListener('load', () => {
